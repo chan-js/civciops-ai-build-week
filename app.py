@@ -567,7 +567,11 @@ def load_sample() -> None:
 def format_validation_error(exc: ValidationError) -> str:
     messages = []
     for error in exc.errors():
-        field = str(error["loc"][-1]).replace("_", " ").capitalize()
+        loc = error.get("loc", ())
+        field = (
+            " > ".join(str(part).replace("_", " ") for part in loc).capitalize()
+            if loc else "General validation"
+        )
         messages.append(f"{field}: {error['msg']}")
     return " Please correct the following: " + " ".join(messages)
 
